@@ -1,0 +1,104 @@
+{
+ "flask": {
+  "url": "https://github.com/pallets/flask",
+  "commit": "49943b5a94413a530761350f04e896f76e8d620e",
+  "split": "tuning",
+  "questions": [
+   {"type": "how", "q": "What happens from the moment a WSGI request arrives until a response is returned?", "expect": ["Flask.wsgi_app", "Flask.full_dispatch_request", "Flask.finalize_request"], "show": ["self.full_dispatch_request(", "return self.finalize_request("]},
+   {"type": "how", "q": "How is the value returned by a view function turned into a response object?", "expect": ["Flask.make_response"], "show": ["rv = self.response_class("]},
+   {"type": "how", "q": "How are user sessions signed and stored in a cookie?", "expect": ["SecureCookieSessionInterface.get_signing_serializer", "SecureCookieSessionInterface.save_session"], "show": ["return URLSafeTimedSerializer(", "val = self.get_signing_serializer(app).dumps(dict(session))"]},
+   {"type": "how", "q": "How does the command line find my application object when I don't name it?", "expect": ["ScriptInfo.load_app", "find_best_app|locate_app"], "show": ["for path in (\"wsgi.py\", \"app.py\"):"]},
+   {"type": "error", "q": "Where does the error \"The session is unavailable because no secret key was set\" come from?", "expect": ["NullSession._fail|NullSession"], "show": ["The session is unavailable because no secret"]},
+   {"type": "error", "q": "Which code raises \"Could not locate a Flask application\"?", "expect": ["ScriptInfo.load_app"], "show": ["Could not locate a Flask application."]},
+   {"type": "callers", "q": "What calls _find_error_handler?", "expect": ["Flask.handle_http_exception", "Flask.handle_user_exception", "Flask.handle_exception"], "show": ["handler = self._find_error_handler("]},
+   {"type": "name", "q": "What does stream_with_context do?", "expect": ["stream_with_context"], "show": ["yield from gen"]},
+   {"type": "how", "q": "How can configuration be read from environment variables with a prefix?", "expect": ["Config.from_prefixed_env"], "show": ["*parts, tail = key.split(\"__\")"]},
+   {"type": "how", "q": "How are blueprint routes added to the application when the blueprint is registered?", "expect": ["Blueprint.register", "BlueprintSetupState.add_url_rule"], "show": ["for deferred in self.deferred_functions:", "self.app.add_url_rule("]}
+  ]
+ },
+ "itsdangerous": {
+  "url": "https://github.com/pallets/itsdangerous",
+  "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+  "split": "tuning",
+  "questions": [
+   {"type": "how", "q": "How does the library decide that a signed value is too old?", "expect": ["TimestampSigner.unsign", "SignatureExpired"], "show": ["if age > max_age:"]},
+   {"type": "how", "q": "How is the signing key derived from the secret key and salt?", "expect": ["Signer.derive_key"], "show": ["mac.update(self.salt)"]},
+   {"type": "how", "q": "How does secret key rotation work, with old keys still accepted?", "expect": ["Signer.verify_signature", "_make_keys_list"], "show": ["for secret_key in reversed(self.secret_keys):"]},
+   {"type": "how", "q": "When is the payload compressed for URLs?", "expect": ["URLSafeSerializerMixin.dump_payload"], "show": ["if len(compressed) < (len(json) - 1):"]},
+   {"type": "how", "q": "How are signatures compared safely against timing attacks?", "expect": ["SigningAlgorithm.verify_signature"], "show": ["hmac.compare_digest("]},
+   {"type": "callers", "q": "Who calls Signer.derive_key?", "expect": ["Signer.get_signature", "Signer.verify_signature"], "show": ["key = self.derive_key()", "key = self.derive_key(secret_key)"]},
+   {"type": "callers", "q": "What calls TimestampSigner.unsign?", "expect": ["TimestampSigner.validate", "TimedSerializer.loads"], "show": ["self.unsign(signed_value, max_age=max_age)"]},
+   {"type": "name", "q": "What is loads_unsafe for?", "expect": ["Serializer.loads_unsafe|Serializer._loads_unsafe_impl"], "show": ["return self._loads_unsafe_impl(s, salt)|return True, self.loads("]},
+   {"type": "how", "q": "How are integers converted to bytes for the timestamp?", "expect": ["int_to_bytes"], "show": ["return _int_to_bytes(num)"]},
+   {"type": "how", "q": "How does a serializer try fallback signers when loading?", "expect": ["Serializer.iter_unsigners", "Serializer.loads"], "show": ["for fallback in self.fallback_signers:", "for signer in self.iter_unsigners(salt):"]}
+  ]
+ },
+ "requests": {
+  "url": "https://github.com/psf/requests",
+  "commit": "76dfda3dbbe33933fa68700320ad889a3b97aa6a",
+  "split": "tuning",
+  "questions": [
+   {"type": "how", "q": "How are redirects followed?", "expect": ["SessionRedirectMixin.resolve_redirects", "SessionRedirectMixin.get_redirect_target"], "show": ["url = self.get_redirect_target(resp)", "location = resp.headers[\"location\"]"]},
+   {"type": "how", "q": "When are credentials removed on a redirect to another host?", "expect": ["SessionRedirectMixin.rebuild_auth", "SessionRedirectMixin.should_strip_auth"], "show": ["self.should_strip_auth(original_url, url)", "if old_parsed.hostname != new_parsed.hostname:"]},
+   {"type": "how", "q": "How does it decide whether to bypass the proxy for a URL?", "expect": ["should_bypass_proxies"], "show": ["if hostname.endswith(host) or host_with_port.endswith(host):"]},
+   {"type": "how", "q": "How is a multipart file upload body built?", "expect": ["RequestEncodingMixin._encode_files"], "show": ["encode_multipart_formdata("]},
+   {"type": "error", "q": "Where does \"No connection adapters were found\" come from?", "expect": ["Session.get_adapter"], "show": ["No connection adapters were found"]},
+   {"type": "error", "q": "Which code raises \"Invalid URL: No scheme supplied\"?", "expect": ["PreparedRequest.prepare_url"], "show": ["No scheme supplied."]},
+   {"type": "callers", "q": "What calls super_len?", "expect": ["PreparedRequest.prepare_body", "PreparedRequest.prepare_content_length"], "show": ["length = super_len(data)", "length = super_len(body)"]},
+   {"type": "callers", "q": "Where is get_netrc_auth used?", "expect": ["SessionRedirectMixin.rebuild_auth", "Session.prepare_request"], "show": ["new_auth = get_netrc_auth(url)", "auth = get_netrc_auth(url)"]},
+   {"type": "how", "q": "How is the text encoding of a response worked out?", "expect": ["get_encoding_from_headers", "Response.text|Response.apparent_encoding"], "show": ["return \"ISO-8859-1\""]},
+   {"type": "how", "q": "How does digest authentication respond to a 401?", "expect": ["HTTPDigestAuth.handle_401", "HTTPDigestAuth.build_digest_header"], "show": ["_digest_auth = self.build_digest_header("]}
+  ]
+ },
+ "click": {
+  "url": "https://github.com/pallets/click",
+  "commit": "656c391b60c93f2cb052967f7e9c66a8d678900d",
+  "split": "tuning",
+  "questions": [
+   {"type": "how", "q": "How does an option get its value from an environment variable?", "expect": ["Parameter.resolve_envvar_value|Option.resolve_envvar_value", "Parameter.consume_value|Parameter._consume_value"], "show": ["os.environ.get("]},
+   {"type": "how", "q": "How does a group find and run the right subcommand?", "expect": ["Group.invoke", "Group.resolve_command"], "show": ["self.resolve_command("]},
+   {"type": "how", "q": "How is a password asked for twice to confirm it?", "expect": ["prompt", "password_option"], "show": ["value2 = prompt_func(confirmation_prompt)"]},
+   {"type": "how", "q": "How are colors removed when output is not a terminal?", "expect": ["echo", "should_strip_ansi|strip_ansi"], "show": ["out = strip_ansi(out)"]},
+   {"type": "error", "q": "Where is the \"Did you mean\" suggestion text created?", "expect": ["_format_possibilities"], "show": ["Did you mean {possibility}?"]},
+   {"type": "error", "q": "What prints \"Aborted!\"?", "expect": ["_echo_aborted"], "show": ["Aborted!"]},
+   {"type": "callers", "q": "What calls _make_sub_context?", "expect": ["Context.invoke", "Group.invoke"], "show": ["ctx = self._make_sub_context(other_cmd)"]},
+   {"type": "callers", "q": "Where is normalize_choice used?", "expect": ["Choice.convert", "Choice._normalized_mapping"], "show": ["normed_value = self.normalize_choice("]},
+   {"type": "how", "q": "Where should an app keep its config files on each operating system?", "expect": ["get_app_dir"], "show": ["XDG_CONFIG_HOME"]},
+   {"type": "how", "q": "How does shell completion choose what to suggest?", "expect": ["ShellComplete.get_completions", "_resolve_incomplete"], "show": ["obj, incomplete = _resolve_incomplete("]}
+  ]
+ },
+ "marshmallow": {
+  "url": "https://github.com/marshmallow-code/marshmallow",
+  "commit": "91094c2c2ce05ac4a1a3f8d4748843e6c928d3a4",
+  "split": "held-out",
+  "questions": [
+   {"type": "how", "q": "What happens to input keys that the schema does not declare?", "expect": ["Schema._deserialize"], "show": ["elif unknown == RAISE:"]},
+   {"type": "how", "q": "In what order are pre-load hooks, field checks and schema checks run when loading data?", "expect": ["Schema._do_load"], "show": ["self._invoke_field_validators("]},
+   {"type": "how", "q": "How is a nested schema given as a string name looked up?", "expect": ["Nested.schema", "get_class"], "show": ["class_registry.get_class(nested", "classes = _registry[classname]"]},
+   {"type": "how", "q": "How are errors from several validators combined into one structure?", "expect": ["merge_errors", "ErrorStore.store_error"], "show": ["merge_errors("]},
+   {"type": "how", "q": "How does a dotted attribute name end up as nested dictionaries in the result?", "expect": ["set_value"], "show": ["set_value(target, rest, value)"]},
+   {"type": "error", "q": "Which code raises \"Multiple classes with name\"?", "expect": ["get_class"], "show": ["Multiple classes with name"]},
+   {"type": "callers", "q": "What calls _call_and_store?", "expect": ["Schema._deserialize", "Schema._invoke_field_validators"], "show": ["value = self._call_and_store(", "validated_value = self._call_and_store("]},
+   {"type": "callers", "q": "Where is _init_fields called from?", "expect": ["Schema.__init__", "Nested.schema"], "show": ["self._init_fields()"]},
+   {"type": "how", "q": "How are methods decorated with validates or post_load discovered on a schema class?", "expect": ["SchemaMeta.resolve_hooks", "set_hook"], "show": ["_marshmallow_hook"]},
+   {"type": "how", "q": "How does a missing required field produce an error?", "expect": ["Field._validate_missing", "Field.deserialize"], "show": ["self.make_error(\"required\")"]}
+  ]
+ },
+ "httpie": {
+  "url": "https://github.com/httpie/cli",
+  "commit": "5b604c37c6c67e18e7c3e9aee6c88a8c22b98345",
+  "split": "held-out",
+  "questions": [
+   {"type": "how", "q": "How does it choose between GET and POST when I don't give a method?", "expect": ["HTTPieArgumentParser._guess_method"], "show": ["self.args.method = HTTP_POST if has_data else HTTP_GET"]},
+   {"type": "how", "q": "Where is the configuration folder located and how can it be changed?", "expect": ["get_default_config_dir"], "show": ["os.environ.get(ENV_HTTPIE_CONFIG_DIR)"]},
+   {"type": "how", "q": "How are expired cookies dropped from a saved session?", "expect": ["collect_messages", "get_expired_cookies", "Session.remove_cookies"], "show": ["httpie_session.remove_cookies(expired_cookies)"]},
+   {"type": "how", "q": "How does it avoid overwriting an existing file when downloading?", "expect": ["get_unique_filename"], "show": ["if not exists(try_filename):"]},
+   {"type": "how", "q": "How is the process exit code derived from the response status?", "expect": ["http_status_to_exit_status"], "show": ["return ExitStatus.ERROR_HTTP_4XX"]},
+   {"type": "error", "q": "Where is \"Too many redirects\" reported?", "expect": ["raw_main"], "show": ["Too many redirects"]},
+   {"type": "callers", "q": "What calls parse_content_range?", "expect": ["Downloader.start"], "show": ["total_size = parse_content_range("]},
+   {"type": "callers", "q": "Where is get_httpie_session used?", "expect": ["collect_messages", "upgrade_session"], "show": ["httpie_session = get_httpie_session(", "session = get_httpie_session("]},
+   {"type": "how", "q": "How does it stop binary data from being printed to the terminal?", "expect": ["EncodedStream.iter_body|PrettyStream.iter_body|BufferedPrettyStream.iter_body"], "show": ["raise BinarySuppressedError()"]},
+   {"type": "how", "q": "Which headers are not saved into a session?", "expect": ["Session._compute_new_headers"], "show": ["for prefix in SESSION_IGNORED_HEADER_PREFIXES:"]}
+  ]
+ }
+}
